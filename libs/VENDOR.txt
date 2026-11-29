@@ -15,12 +15,37 @@ Sources
   https://cdn.jsdelivr.net/npm/tesseract.js-core@6.1.2/
   https://raw.githubusercontent.com/naptha/tessdata/gh-pages/4.0.0_fast/
 
-SHA-256
-  10fff78484067759c43028a02a72d76d0b90eb17302bb23b58a9ec5410bc928b *libs/tesseract.min.js
-  38645599043239c0eb6db08a6504a92dcdc292200535f3e9339cd77c4443b842 *libs/tesseract-worker.min.js
+Local patches
+  Chrome Web Store policy forbids remotely hosted code in Manifest V3, and its
+  review flags any CDN address in the package, even one that is never used.
+  tesseract.js falls back to jsDelivr for the worker, the WebAssembly core and
+  the language data when no path is given. ocr.js always gives all three, so
+  the fallbacks never ran, but they are replaced with the bundled files:
+
+  tesseract.min.js
+    workerPath default   jsDelivr tesseract.js@v<version>/dist/worker.min.js
+                      -> "libs/tesseract-worker.min.js"
+  tesseract-worker.min.js
+    langPath default     jsDelivr @tesseract.js-data/<lang>/4.0.0
+                      -> new URL("tessdata", self.location.href)
+    corePath default     jsDelivr tesseract.js-core@v<version>
+                      -> new URL("tesseract-core.wasm.js", self.location.href)
+
+  docx.min.js (docx 9.7.1, see README) had a jsDelivr advice line in its
+  header comment; that comment line is removed. No code is changed.
+
+  This file is left out of the store package (.gitattributes export-ignore).
+
+SHA-256 (as committed; the first two are the patched files)
+  6a93446d5f55bedc6a62e2b24f60b258e3a92fda79ebbf3bcfa710a0d9ce17a2 *libs/tesseract.min.js
+  c1f146b8bd137b1ee365d8718764763d264d9b0c4d87df9724298c0e11cbd1db *libs/tesseract-worker.min.js
   9d7c43fb206dc9f48475228b46bf35f888fa9e6259da2e67d5a75c77049f2dc7 *libs/tesseract-core.wasm.js
   18c1ac52b75e35d44735fb6c2a60acfaf23033524653200738e98f0243edb75b *libs/tessdata/eng.traineddata.gz
   196f76fed361e34086ef4069681a74c3b6803eb1d3077336b1a73553ccd3870f *libs/tessdata/ben.traineddata.gz
+
+  Unpatched upstream files, for comparison:
+  10fff78484067759c43028a02a72d76d0b90eb17302bb23b58a9ec5410bc928b  tesseract.js 6.0.1 dist/tesseract.min.js
+  38645599043239c0eb6db08a6504a92dcdc292200535f3e9339cd77c4443b842  tesseract.js 6.0.1 dist/worker.min.js
 
 The core is the SIMD + LSTM-only build: the fast language models are
 LSTM-only, and Chrome has supported WebAssembly SIMD since version 91.

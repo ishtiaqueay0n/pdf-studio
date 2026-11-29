@@ -5,7 +5,7 @@ Text and answers for the Developer Dashboard. Not included in the package.
 ## Build the package
 
 ```sh
-git archive --format=zip -o dist/pdf-studio-2.2.0.zip HEAD
+git archive --format=zip -o dist/pdf-studio-2.2.1.zip HEAD
 ```
 
 Packs exactly the committed extension files, with `manifest.json` at the root of
